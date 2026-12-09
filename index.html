@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WriteIt</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true">W</span>
+          <div>
+            <h1>WriteIt</h1>
+            <p>Grammar, tone, and rewrites. Nothing leaves this computer.</p>
+          </div>
+        </div>
+        <p id="status" class="status" role="status">Checking Ollama…</p>
+      </header>
+
+      <div class="toolbar">
+        <div class="modes" role="tablist" aria-label="Writing mode">
+          <button type="button" class="mode active" data-mode="grammar" role="tab" aria-selected="true">Grammar</button>
+          <button type="button" class="mode" data-mode="tone" role="tab" aria-selected="false">Tone</button>
+          <button type="button" class="mode" data-mode="rewrite" role="tab" aria-selected="false">Rewrite</button>
+        </div>
+        <label class="field">
+          Model
+          <select id="model"></select>
+        </label>
+        <label class="field url-field">
+          Ollama
+          <input id="base-url" type="url" spellcheck="false" autocomplete="off" />
+        </label>
+        <button type="button" id="refresh" class="ghost">Refresh</button>
+      </div>
+
+      <main>
+        <section class="pane">
+          <div class="pane-head">
+            <h2>Draft</h2>
+            <span id="count">0 words</span>
+          </div>
+          <textarea id="draft" placeholder="Write here, or paste a passage from another app."></textarea>
+          <div class="actions">
+            <button type="button" id="from-clipboard" class="ghost">Paste clipboard</button>
+            <span class="hint">Ctrl+Enter</span>
+            <button type="button" id="run" class="primary">Correct</button>
+          </div>
+        </section>
+
+        <section class="pane">
+          <div class="pane-head">
+            <h2>Suggestion</h2>
+            <span id="tone-chip" class="chip" hidden></span>
+          </div>
+          <div id="result" class="result empty">
+            <p>Corrections, tone notes, and rewrites show up here.</p>
+          </div>
+          <div class="actions">
+            <button type="button" id="copy" class="ghost" disabled>Copy</button>
+            <button type="button" id="replace" class="ghost" disabled>Use this draft</button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/ui/main.js"></script>
+  </body>
+</html>
