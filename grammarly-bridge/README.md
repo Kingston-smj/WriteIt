@@ -23,9 +23,13 @@ Two Tauri windows:
 
 - The **editor window has no Tauri capabilities**, so the external page cannot
   invoke any app commands. Only the local `toolbar` window can.
-- The **hotkey** is registered through the XDG GlobalShortcuts portal (the
-  Wayland-native way). If the portal refuses, the app still runs — you just use
-  the toolbar buttons instead.
+- The **hotkey** is registered automatically at startup through the XDG
+  GlobalShortcuts portal (the Wayland-native way) — there is no separate
+  "add shortcut" step in system settings. Because the portal only identifies
+  non-sandboxed apps that have a matching `.desktop` file, the app writes one
+  to `~/.local/share/applications/<app-id>.desktop` on launch and registers
+  its app ID. If binding still fails, the app runs without the hotkey and you
+  can use the toolbar buttons instead.
 - **Clipboard/selection access** prefers `wl-clipboard-rs` (pure Wayland, no
   external tools) and falls back to `xclip`/`xsel` on X11/XWayland.
 

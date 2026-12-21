@@ -21,8 +21,9 @@ pub fn run() {
             // The hotkey is a convenience, not a requirement: if the portal
             // cannot bind it the toolbar still works with its own buttons.
             let handle = app.handle().clone();
+            let app_id = app.config().identifier.clone();
             tauri::async_runtime::spawn(async move {
-                let result = shortcut::run(move |_event| {
+                let result = shortcut::run(&app_id, move |_event| {
                     let handle = handle.clone();
                     tauri::async_runtime::spawn(async move {
                         match commands::grab_and_show(&handle).await {
