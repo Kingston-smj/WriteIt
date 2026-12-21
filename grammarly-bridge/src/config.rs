@@ -20,7 +20,9 @@ pub struct Config {
 }
 
 fn default_url() -> String {
-    "https://app.grammarly.com".to_string()
+    // `app.grammarly.com` now redirects to the marketing site; the sign-in
+    // page loads the login form (and continues to the editor once signed in).
+    "https://www.grammarly.com/signin".to_string()
 }
 
 fn default_shortcut() -> String {

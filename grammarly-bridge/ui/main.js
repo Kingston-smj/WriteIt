@@ -130,5 +130,17 @@ document.getElementById("browser").addEventListener("click", async () => {
   if (result !== null) setMessage("Opened in your default browser.");
 });
 
+function quitApp() {
+  invoke("quit").catch(() => {});
+}
+
+document.getElementById("quit").addEventListener("click", quitApp);
+window.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "q") {
+    event.preventDefault();
+    quitApp();
+  }
+});
+
 refreshStatus();
 setInterval(refreshStatus, 2000);

@@ -56,6 +56,25 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        cursor: grab;
+      }
+
+      header:active {
+        cursor: grabbing;
+      }
+
+      #quit {
+        flex: 0 0 auto;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      #quit:hover {
+        color: var(--text);
+        border-color: var(--danger);
       }
 
       h1 {
@@ -169,10 +188,10 @@
     </style>
   </head>
   <body>
-    <header>
+    <header data-tauri-drag-region>
       <span class="dot" id="hotkey-dot" title="Global hotkey status"></span>
-      <h1>Grammarly Bridge</h1>
-      <span class="spacer"></span>
+      <h1 data-tauri-drag-region>Grammarly Bridge</h1>
+      <span class="spacer" data-tauri-drag-region></span>
       <span class="hint">
         <input
           id="hotkey-input"
@@ -182,6 +201,7 @@
         />
         <kbd id="hotkey-label" title="Click to change the hotkey">…</kbd>
       </span>
+      <button id="quit" title="Quit Grammarly Bridge (Ctrl+Q)">✕</button>
     </header>
 
     <div id="preview">Select text anywhere, then press the hotkey.</div>

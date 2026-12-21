@@ -1193,6 +1193,7 @@ dependencies = [
  "tauri-build",
  "wayland-client",
  "wayland-protocols",
+ "webkit2gtk",
  "wl-clipboard-rs",
 ]
 

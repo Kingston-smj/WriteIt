@@ -153,6 +153,11 @@ pub fn set_shortcut(shortcut: String) -> Result<String, String> {
 }
 
 #[tauri::command]
+pub fn quit(app: AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
 pub fn status() -> Status {
     let config = Config::load();
     Status {

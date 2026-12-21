@@ -45,11 +45,27 @@ GlobalShortcuts backend (`xdg-desktop-portal-gnome` on GNOME).
 
 ## Usage
 
-1. Select text in any application.
-2. Press the hotkey (default `<Ctrl><Shift>g`) or click **Grab selection**.
-3. The text lands in the clipboard and the Grammarly window opens — paste
+1. **Sign in once.** Click **Open Grammarly**; the window opens Grammarly's
+   sign-in page (`https://www.grammarly.com/signin`). Use your email/password
+   (or the sign-in provider Grammarly offers). Cookies are persisted in
+   `~/.local/share/com.kingston.grammarlybridge`, so the session survives
+   restarts.
+2. Select text in any application.
+3. Press the hotkey (default `<Ctrl><Shift>g`) or click **Grab selection**.
+4. The text lands in the clipboard and the Grammarly window opens — paste
    (`Ctrl+V`) into the editor.
-4. Fix it in Grammarly, copy the result, paste it back.
+5. Fix it in Grammarly, copy the result, paste it back.
+
+Window controls:
+
+- The toolbar has a native title bar and can be dragged; the header is also a
+  drag handle.
+- **Quit** (the `✕` in the toolbar header, or `Ctrl+Q`) quits the app.
+- Closing the editor window with its X hides it; the session stays alive so the
+  hotkey can reopen it. Closing the toolbar also quits the app.
+
+Only one instance runs at a time; launching a second copy prints a message and
+exits so the two copies do not corrupt the WebKit profile.
 
 The hotkey shown in the toolbar can be clicked to edit; changes are saved to
 the config file and take effect on restart.
@@ -60,11 +76,14 @@ the config file and take effect on restart.
 
 ```json
 {
-  "grammarly_url": "https://app.grammarly.com",
+  "grammarly_url": "https://www.grammarly.com/signin",
   "shortcut": "<Ctrl><Shift>g",
   "shortcut_id": "grammarly-bridge-grab"
 }
 ```
+
+`grammarly_url` is also used for the **In browser** button and is loaded into
+the editor window at startup if it differs from the built-in URL.
 
 The shortcut string uses the XDG "shortcuts" trigger syntax
 (`<Ctrl><Shift>g`, `<Alt>space`, …).
