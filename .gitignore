@@ -6,6 +6,10 @@ src-tauri/target
 src-tauri/binaries
 src-tauri/gen
 
+# Grammarly Bridge (separate Tauri app)
+grammarly-bridge/target
+grammarly-bridge/gen
+
 # Node
 node_modules
 dist

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grammarly Bridge</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #14161a;
+        --panel: #1d2026;
+        --line: #2c313a;
+        --text: #e8eaed;
+        --muted: #9aa3af;
+        --accent: #15c39a;
+        --accent-ink: #06231c;
+        --danger: #ff7b72;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f5f7;
+          --panel: #ffffff;
+          --line: #dfe3e8;
+          --text: #1b1f24;
+          --muted: #5f6b7a;
+          --accent: #0f9e7c;
+          --accent-ink: #ffffff;
+          --danger: #b3261e;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        user-select: none;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .dot.on {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+
+      .spacer {
+        flex: 1;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      kbd {
+        font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 2px 5px;
+        cursor: pointer;
+      }
+
+      #hotkey-input {
+        font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        width: 116px;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        padding: 2px 5px;
+        outline: none;
+      }
+
+      #preview {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 9px;
+        min-height: 52px;
+        max-height: 74px;
+        overflow-y: auto;
+        color: var(--muted);
+        white-space: pre-wrap;
+        word-break: break-word;
+        user-select: text;
+      }
+
+      #preview.filled {
+        color: var(--text);
+      }
+
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+
+      button {
+        flex: 1;
+        font: inherit;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 8px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      #message {
+        min-height: 15px;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      #message.error {
+        color: var(--danger);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="dot" id="hotkey-dot" title="Global hotkey status"></span>
+      <h1>Grammarly Bridge</h1>
+      <span class="spacer"></span>
+      <span class="hint">
+        <input
+          id="hotkey-input"
+          hidden
+          spellcheck="false"
+          title="New shortcut, then Enter"
+        />
+        <kbd id="hotkey-label" title="Click to change the hotkey">…</kbd>
+      </span>
+    </header>
+
+    <div id="preview">Select text anywhere, then press the hotkey.</div>
+
+    <div class="row">
+      <button class="primary" id="grab">Grab selection</button>
+      <button id="open">Open Grammarly</button>
+    </div>
+
+    <div class="row">
+      <button id="copy">Copy grab</button>
+      <button id="reload">Reload</button>
+      <button id="browser">In browser</button>
+    </div>
+
+    <div id="message"></div>
+
+    <script src="main.js"></script>
+  </body>
+</html>

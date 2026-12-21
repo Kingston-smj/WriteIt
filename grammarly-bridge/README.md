@@ -1,0 +1,93 @@
+# Grammarly Bridge
+
+A small Linux desktop companion that gives you a Grammarly-style always-available
+editor window: select text anywhere → hit a hotkey → paste it into Grammarly's
+web editor in its own window.
+
+It wraps Grammarly's **public web editor** (`app.grammarly.com`) in a native
+window. It does **not** reverse-engineer Grammarly's apps, APIs, or private
+endpoints, it is for **personal use only**, and it is not affiliated with or
+endorsed by Grammarly. Please do not distribute it branded as "Grammarly".
+
+This is a separate app from WriteIt; it lives in its own subdirectory and is
+deliberately not wired into the WriteIt build.
+
+## How it works
+
+Two Tauri windows:
+
+| Window     | Contents                                | Purpose |
+| ---------- | --------------------------------------- | ------- |
+| `toolbar`  | local HTML (`ui/`)                      | small always-on-top control strip with buttons and a preview of the grabbed text |
+| `editor`   | `https://app.grammarly.com`             | the Grammarly editor, hidden until you ask for it |
+
+- The **editor window has no Tauri capabilities**, so the external page cannot
+  invoke any app commands. Only the local `toolbar` window can.
+- The **hotkey** is registered through the XDG GlobalShortcuts portal (the
+  Wayland-native way). If the portal refuses, the app still runs — you just use
+  the toolbar buttons instead.
+- **Clipboard/selection access** prefers `wl-clipboard-rs` (pure Wayland, no
+  external tools) and falls back to `xclip`/`xsel` on X11/XWayland.
+
+## Build and run
+
+```sh
+cd grammarly-bridge
+cargo run          # add CARGO_TARGET_DIR=../target to reuse WriteIt's build cache
+```
+
+Requirements: Rust, WebKitGTK 2.52+, GTK3, `xdg-desktop-portal` with a
+GlobalShortcuts backend (`xdg-desktop-portal-gnome` on GNOME).
+
+## Usage
+
+1. Select text in any application.
+2. Press the hotkey (default `<Ctrl><Shift>g`) or click **Grab selection**.
+3. The text lands in the clipboard and the Grammarly window opens — paste
+   (`Ctrl+V`) into the editor.
+4. Fix it in Grammarly, copy the result, paste it back.
+
+The hotkey shown in the toolbar can be clicked to edit; changes are saved to
+the config file and take effect on restart.
+
+## Configuration
+
+`~/.config/grammarly-bridge/config.json`:
+
+```json
+{
+  "grammarly_url": "https://app.grammarly.com",
+  "shortcut": "<Ctrl><Shift>g",
+  "shortcut_id": "grammarly-bridge-grab"
+}
+```
+
+The shortcut string uses the XDG "shortcuts" trigger syntax
+(`<Ctrl><Shift>g`, `<Alt>space`, …).
+
+## Wayland notes (GNOME)
+
+- **Selection grabbing depends on compositor support.** The robust way to read
+  someone else's selection is the `ext-data-control`/`wlr-data-control`
+  protocol (what `wl-clipboard-rs` uses). Mutter does not implement it, so on
+  GNOME the Wayland path fails with a missing-protocol error and the app falls
+  back to `xclip`/`xsel` through XWayland (`DISPLAY`). Install `xclip` to use
+  that fallback. If neither path is available, the app reports the error with
+  a hint; select the text, copy it with Ctrl+C, and paste it into the editor.
+- **Diagnostics.** `cargo run --example probe` checks for the data-control
+  protocols, `cargo run --example selection_probe listen|set` prints
+  primary/clipboard offers, and `cargo run --example focus_probe` opens a
+  small window and logs offers delivered on keyboard focus.
+- **Always-on-top and focus are hints, not guarantees.** Wayland compositors
+  decide where windows go; GNOME may refuse to raise or focus the editor
+  window automatically.
+- **The global shortcut needs a portal backend.** On GNOME that is
+  `xdg-desktop-portal-gnome`; if binding fails, the terminal output explains
+  which trigger was rejected.
+
+## Scope / non-goals
+
+- No reverse engineering of Grammarly clients or private APIs.
+- No automatic "send the corrected text back to your editor" yet — that needs
+  accessibility (AT-SPI) or input synthesis and is deferred.
+- Not for redistribution under Grammarly's name or marks.

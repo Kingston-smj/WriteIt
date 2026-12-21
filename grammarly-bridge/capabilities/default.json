@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the local toolbar. The Grammarly editor window loads an external site and deliberately has no capabilities, so that page cannot call into the app.",
+  "windows": ["toolbar"],
+  "permissions": ["core:default"]
+}
