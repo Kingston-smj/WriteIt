@@ -107,7 +107,9 @@ fn read_selection(selection: Selection) -> Result<String> {
             Ok(text) => return Ok(text),
             Err(error) => {
                 if has_display() {
-                    eprintln!("[grammarly-bridge] Wayland read failed, trying X11: {error:#}");
+                    crate::logging::error(format!(
+                        "Wayland read failed, trying X11: {error:#}"
+                    ));
                 }
                 wayland_error = Some(error);
             }
@@ -141,7 +143,9 @@ fn write_selection(selection: Selection, text: &str) -> Result<()> {
             Ok(()) => return Ok(()),
             Err(error) => {
                 if has_display() {
-                    eprintln!("[grammarly-bridge] Wayland write failed, trying X11: {error:#}");
+                    crate::logging::error(format!(
+                        "Wayland write failed, trying X11: {error:#}"
+                    ));
                 }
                 wayland_error = Some(error);
             }

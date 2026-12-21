@@ -1,5 +1,6 @@
 mod commands;
 mod config;
+mod logging;
 mod platform;
 mod shortcut;
 
@@ -46,14 +47,38 @@ fn attach_editor_guard(editor: &tauri::WebviewWindow, initial_url: &str) {
         let view = webview.inner();
 
         let reset = retries.clone();
-        view.connect_load_changed(move |_view, event| {
-            if event == webkit2gtk::LoadEvent::Finished {
-                reset.store(0, Ordering::SeqCst);
+        view.connect_load_changed(move |view, event| {
+            let uri = view.uri().unwrap_or_default();
+            match event {
+                webkit2gtk::LoadEvent::Started => {
+                    logging::info(format!("editor load started: {uri}"));
+                }
+                webkit2gtk::LoadEvent::Redirected => {
+                    logging::info(format!("editor redirected: {uri}"));
+                }
+                webkit2gtk::LoadEvent::Committed => {
+                    reset.store(0, Ordering::SeqCst);
+                    logging::info(format!("editor committed: {uri}"));
+                }
+                webkit2gtk::LoadEvent::Finished => {
+                    reset.store(0, Ordering::SeqCst);
+                    logging::info(format!("editor load finished: {uri}"));
+                }
+                _ => {}
             }
         });
 
         view.connect_load_failed(move |view, _event, uri, error| {
-            eprintln!("[grammarly-bridge] editor failed to load {uri}: {error}");
+            // Grammarly's sign-in page redirects between /signin and /signup;
+            // WebKit reports the superseded request as "Load request
+            // cancelled". That is normal navigation, not a failure — ignore it
+            // (suppressing WebKit's error page) and never retry, or we would
+            // fight the site's redirect in an endless loop.
+            if error.matches(webkit2gtk::NetworkError::Cancelled) {
+                return true;
+            }
+
+            logging::error(format!("editor failed to load {uri}: {error}"));
             let retry_url = if uri.starts_with("http") {
                 uri.to_string()
             } else {
@@ -86,22 +111,22 @@ fn attach_editor_guard(editor: &tauri::WebviewWindow, initial_url: &str) {
         });
     });
     if let Err(error) = result {
-        eprintln!("[grammarly-bridge] could not attach editor load guard: {error}");
+        logging::error(format!("could not attach editor load guard: {error}"));
     }
 }
 
 pub fn run() {
+    logging::init();
+
     // Hold this lock for the lifetime of the process.
     let _instance_lock = match acquire_instance_lock() {
         Ok(Some(lock)) => Some(lock),
         Ok(None) => {
-            eprintln!(
-                "[grammarly-bridge] already running — use the existing window or quit it first."
-            );
+            logging::error("already running — use the existing window or quit it first.");
             return;
         }
         Err(error) => {
-            eprintln!("[grammarly-bridge] could not create the instance lock: {error}");
+            logging::error(format!("could not create the instance lock: {error}"));
             None
         }
     };
@@ -152,16 +177,16 @@ pub fn run() {
                     match tauri::Url::parse(&config.grammarly_url) {
                         Ok(url) => {
                             if let Err(error) = editor.navigate(url) {
-                                eprintln!(
-                                    "[grammarly-bridge] could not open {}: {error}",
+                                logging::error(format!(
+                                    "could not open {}: {error}",
                                     config.grammarly_url
-                                );
+                                ));
                             }
                         }
-                        Err(error) => eprintln!(
-                            "[grammarly-bridge] invalid grammarly_url `{}`: {error}",
+                        Err(error) => logging::error(format!(
+                            "invalid grammarly_url `{}`: {error}",
                             config.grammarly_url
-                        ),
+                        )),
                     }
                 }
                 attach_editor_guard(&editor, &config.grammarly_url);
@@ -177,13 +202,13 @@ pub fn run() {
                     tauri::async_runtime::spawn(async move {
                         match commands::grab_and_show(&handle).await {
                             Ok(text) => {
-                                println!(
-                                    "[grammarly-bridge] grabbed {} characters",
+                                logging::info(format!(
+                                    "grabbed {} characters",
                                     text.chars().count()
-                                );
+                                ));
                             }
                             Err(error) => {
-                                eprintln!("[grammarly-bridge] grab failed: {error}");
+                                logging::error(format!("grab failed: {error}"));
                             }
                         }
                     });
@@ -192,7 +217,7 @@ pub fn run() {
 
                 match result {
                     Ok(()) => commands::mark_shortcut_registered(),
-                    Err(error) => eprintln!("[grammarly-bridge] hotkey unavailable: {error:#}"),
+                    Err(error) => logging::error(format!("hotkey unavailable: {error:#}")),
                 }
             });
             Ok(())

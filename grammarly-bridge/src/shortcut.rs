@@ -121,11 +121,11 @@ where
         bail!("the portal accepted no shortcuts for `{}`", config.shortcut);
     }
     let bound_ids: Vec<&str> = bound.iter().map(|item| item.id()).collect();
-    println!(
-        "[grammarly-bridge] global shortcut active: {} ({})",
+    crate::logging::info(format!(
+        "global shortcut active: {} ({})",
         config.shortcut,
         bound_ids.join(", ")
-    );
+    ));
 
     let mut activated = portal
         .receive_activated()

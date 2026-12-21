@@ -108,6 +108,26 @@ The shortcut string uses the XDG "shortcuts" trigger syntax
   `xdg-desktop-portal-gnome`; if binding fails, the terminal output explains
   which trigger was rejected.
 
+## Logs and diagnostics
+
+The app writes startup, navigation, clipboard, hotkey and panic/backtrace
+messages to:
+
+```
+~/.local/state/grammarly-bridge/app.log
+```
+
+To collect a bug-report bundle (logs, session/env, package versions, portal
+configuration, config, `.desktop` entry, WebKit profile metadata with cookie
+values redacted, crash/journal entries, and a Wayland protocol probe):
+
+```sh
+scripts/collect-diagnostics.sh
+```
+
+It writes a timestamped directory and `.tar.gz` under
+`~/grammarly-bridge-diagnostics/` (or pass a custom output directory).
+
 ## Scope / non-goals
 
 - No reverse engineering of Grammarly clients or private APIs.

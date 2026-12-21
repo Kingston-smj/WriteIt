@@ -93,7 +93,7 @@ pub async fn grab_selection() -> Result<String, String> {
     })
     .await
     {
-        eprintln!("[grammarly-bridge] could not update the clipboard: {error}");
+        crate::logging::error(format!("could not update the clipboard: {error}"));
     }
     Ok(text)
 }
